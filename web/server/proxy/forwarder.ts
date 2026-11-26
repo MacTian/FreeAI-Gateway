@@ -446,11 +446,11 @@ async function genericForward(
   const endpoint = provider.apiEndpoint + (provider.chatPath || '/v1/chat/completions')
   const token = account.credentials?.token || account.credentials?.apiKey || ''
 
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-    'Authorization': `Bearer ${token}`,
-    ...provider.headers,
-  }
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  // 免登录渠道（Pollinations、本地 Ollama）没有 token，不能发送空的 Bearer 头
+  if (token) headers['Authorization'] = `Bearer ${token}`
+  // provider.headers 优先级最高，允许用户自定义鉴权头
+  Object.assign(headers, provider.headers)
 
   if (req.stream) {
     const response = await axios.post(endpoint, req, {

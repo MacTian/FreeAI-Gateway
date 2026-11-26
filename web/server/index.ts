@@ -5,6 +5,8 @@ import { existsSync } from 'fs'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { timingSafeEqual } from 'crypto'
+import { setDefaultResultOrder } from 'node:dns'
+import * as net from 'node:net'
 import { configRouter } from './routes/config.js'
 import { getAllSlotStats } from './proxy/concurrencyQueue.js'
 import { providersRouter } from './routes/providers.js'
@@ -20,6 +22,16 @@ import { anthropicRouter } from './routes/anthropic.js'
 import { sessionsRouter } from './routes/sessions.js'
 import { promptsRouter } from './routes/prompts.js'
 import { managementRouter } from './routes/management.js'
+
+// WSL/部分容器没有 IPv6 出口，Node 默认会向 AAAA 发起连接并超时。
+// 先按 IPv4 排序，再关掉 happy-eyeballs 双栈竞速；FORCE_IPV4=0 可恢复默认行为。
+if (process.env.FORCE_IPV4 !== '0') {
+  setDefaultResultOrder('ipv4first')
+  try {
+    // Node 20+；老版本没有这个导出时忽略
+    ;(net as any).setDefaultAutoSelectFamily?.(false)
+  } catch { /* 忽略 */ }
+}
 
 // 未捕获异常：记录后退出，交给容器/进程管理器重启。
 // 继续在未知状态下服务只会把错误扩散到后续请求。
@@ -191,7 +203,12 @@ if (existsSync(clientDist)) {
   app.use(express.static(clientDist))
   // SPA fallback
   app.get('*', (req, res, next) => {
-    if (req.path.startsWith('/api') || req.path.startsWith('/v1') || req.path === '/health') return next()
+    // 只排除真正的后端前缀：'/api-keys' 是前端路由，不能被当成 '/api' 吃掉
+    const isBackendPath =
+      req.path === '/api' || req.path.startsWith('/api/') ||
+      req.path === '/v1' || req.path.startsWith('/v1/') ||
+      req.path === '/health' || req.path === '/healthz' || req.path === '/readyz'
+    if (isBackendPath) return next()
     res.sendFile(join(clientDist, 'index.html'))
   })
 }

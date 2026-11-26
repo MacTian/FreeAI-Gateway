@@ -122,7 +122,8 @@ async function checkProviderStatus(id: string): Promise<{ status: 'online' | 'of
   if (!provider) return { status: 'offline', error: 'Provider not found' }
   const start = Date.now()
   try {
-    const response = await axios.get(provider.apiEndpoint, { timeout: 8000, validateStatus: () => true })
+    // 不跟随重定向：有的公开端点用 301 跳到文档页，跟过去既慢又会被判超时
+    const response = await axios.get(provider.apiEndpoint, { timeout: 8000, validateStatus: () => true, maxRedirects: 0 })
     return {
       status: 'online',
       latency: Date.now() - start,
@@ -132,7 +133,7 @@ async function checkProviderStatus(id: string): Promise<{ status: 'online' | 'of
     return {
       status: 'offline',
       latency: Date.now() - start,
-      error: e?.message || 'Request failed',
+      error: e?.code ? `${e.code}: ${e.message || ''}`.trim() : (e?.message || 'Request failed'),
     }
   }
 }

@@ -135,7 +135,10 @@ function convertAnthropicToOpenAI(body: any) {
   if (body.max_tokens) openaiBody.max_tokens = body.max_tokens
   if (body.temperature !== undefined) openaiBody.temperature = body.temperature
   if (body.top_p !== undefined) openaiBody.top_p = body.top_p
-  if (body.stop_sequences) openaiBody.stop = body.stop_sequences
+  // 空数组会让部分上游直接 400，只有非空时才透传
+  if (Array.isArray(body.stop_sequences) && body.stop_sequences.length > 0) {
+    openaiBody.stop = body.stop_sequences
+  }
 
   // 透传 tools 定义（Anthropic → OpenAI 格式转换）
   if (body.tools && Array.isArray(body.tools)) {

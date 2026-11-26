@@ -74,7 +74,7 @@ const DEFAULT_CONFIG: AppConfig = {
   requestTimeout: 30000,
   retryCount: 3,
   apiKeys: [],
-  enableApiKey: false,
+  enableApiKey: true,
   oauthProxyMode: 'none',
   sessionConfig: { maxSessions: 10, sessionTimeout: 3600000, cleanupInterval: 300000 } as any,
   toolPromptConfig: {} as any,

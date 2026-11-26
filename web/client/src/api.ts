@@ -6,10 +6,33 @@
 // 开发时 VITE_API_URL=http://localhost:3013，生产时为空（同源）
 const BASE = import.meta.env.VITE_API_URL || ''
 
+// 可选的管理密钥：服务端设置了 MANAGEMENT_SECRET 时，调用 /api 必须带这个头。
+// 首次可以打开 https://host/#mgmt=<secret> 注入一次，之后保存在 sessionStorage。
+const MGMT_KEY_STORAGE = 'freeai.mgmtKey'
+
+function readMgmtKey(): string {
+  try {
+    const fromHash = /^#mgmt=(.+)$/.exec(window.location.hash)
+    if (fromHash) {
+      const secret = decodeURIComponent(fromHash[1])
+      window.sessionStorage.setItem(MGMT_KEY_STORAGE, secret)
+      history.replaceState(null, '', window.location.pathname + window.location.search)
+      return secret
+    }
+    return window.sessionStorage.getItem(MGMT_KEY_STORAGE) || ''
+  } catch {
+    return ''
+  }
+}
+
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const headers: Record<string, string> = {}
+  if (body) headers['Content-Type'] = 'application/json'
+  const mgmtKey = readMgmtKey()
+  if (mgmtKey) headers['X-Management-Key'] = mgmtKey
   const res = await fetch(`${BASE}${path}`, {
     method,
-    headers: body ? { 'Content-Type': 'application/json' } : {},
+    headers,
     body: body ? JSON.stringify(body) : undefined,
   })
   if (!res.ok) {

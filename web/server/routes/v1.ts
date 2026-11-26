@@ -4,35 +4,68 @@
  * GET  /v1/models
  */
 import { Router, Request, Response } from 'express'
+import { timingSafeEqual } from 'crypto'
 import { store } from '../store.js'
 import { forwardRequest } from '../proxy/forwarder.js'
 import { selectTarget } from '../proxy/loadbalancer.js'
 
 export const v1Router = Router()
 
+function safeEqual(a: string, b: string): boolean {
+  const ba = Buffer.from(a)
+  const bb = Buffer.from(b)
+  if (ba.length !== bb.length) return false
+  return timingSafeEqual(ba, bb)
+}
+
+function isLoopback(req: Request): boolean {
+  const addr = req.socket.remoteAddress || ''
+  return addr === '127.0.0.1' || addr === '::1' || addr === '::ffff:127.0.0.1'
+}
+
+// 使用统计不要每个请求都同步写盘（高并发下会阻塞事件循环）
+const USAGE_FLUSH_MS = 5_000
+
 // API Key 验证中间件
 export function apiKeyAuth(req: Request, res: Response, next: Function) {
   const config = store.getConfig()
-  if (!config.enableApiKey || !config.apiKeys || config.apiKeys.length === 0) {
+  if (!config.enableApiKey) {
     return next()
   }
-  const authHeader = req.headers['authorization'] || ''
+
+  const keys = config.apiKeys || []
+  if (keys.length === 0) {
+    // 还没有创建任何 Key：只允许本机引导，避免公网部署后完全开放
+    if (isLoopback(req)) return next()
+    return res.status(401).json({
+      error: {
+        message: 'No API keys configured. Create one in the admin UI before using this gateway remotely.',
+        type: 'invalid_request_error',
+        code: 'no_api_keys',
+      },
+    })
+  }
+
+  const authHeader = String(req.headers['authorization'] || '')
   const providedKey = authHeader.startsWith('Bearer ')
     ? authHeader.slice(7)
-    : (req.query.api_key as string) || req.headers['x-api-key'] as string
+    : (req.query.api_key as string) || (req.headers['x-api-key'] as string) || ''
 
   if (!providedKey) {
     return res.status(401).json({ error: { message: 'API key is required', type: 'invalid_request_error', code: 'missing_api_key' } })
   }
-  const validKey = config.apiKeys.find(k => k.key === providedKey && k.enabled)
+  const validKey = keys.find(k => k.enabled && safeEqual(String(k.key), providedKey))
   if (!validKey) {
     return res.status(401).json({ error: { message: 'Invalid API key', type: 'invalid_request_error', code: 'invalid_api_key' } })
   }
-  // 更新使用统计
-  const updatedKeys = config.apiKeys.map(k =>
-    k.id === validKey.id ? { ...k, lastUsedAt: Date.now(), usageCount: k.usageCount + 1 } : k
-  )
-  store.updateConfig({ apiKeys: updatedKeys })
+  // 更新使用统计（节流写盘）
+  const now = Date.now()
+  if (!validKey.lastUsedAt || now - validKey.lastUsedAt > USAGE_FLUSH_MS) {
+    const updatedKeys = keys.map(k =>
+      k.id === validKey.id ? { ...k, lastUsedAt: now, usageCount: (k.usageCount || 0) + 1 } : k
+    )
+    store.updateConfig({ apiKeys: updatedKeys })
+  }
   next()
 }
 

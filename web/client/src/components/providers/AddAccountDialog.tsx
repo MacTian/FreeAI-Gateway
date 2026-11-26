@@ -147,7 +147,12 @@ export function AddAccountDialog({
       if (editingAccount) {
         setName(editingAccount.name)
         setDailyLimit(editingAccount.dailyLimit?.toString() || '')
-        setCredentials(editingAccount.credentials || {})
+        // 后端只返回脱敏占位符：已保存的字段留空，保存时由服务端保留原值
+        setCredentials(
+          Object.fromEntries(
+            Object.entries(editingAccount.credentials || {}).filter(([, value]) => value !== '__REDACTED__')
+          )
+        )
         setActiveTab('manual')
       } else {
         resetForm()
@@ -219,8 +224,10 @@ export function AddAccountDialog({
     }
 
     const requiredFields = credentialFields.filter(f => f.required)
-    const missingFields = requiredFields.filter(f => !credentials[f.name])
-    
+    // 编辑已有账号时，已保存的凭据不需要重新输入（后端返回的是占位符）
+    const storedFields = editingAccount?.credentials ? Object.keys(editingAccount.credentials) : []
+    const missingFields = requiredFields.filter(f => !credentials[f.name] && !storedFields.includes(f.name))
+
     if (missingFields.length > 0) {
       setValidationResult({
         valid: false,

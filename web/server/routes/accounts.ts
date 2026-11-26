@@ -3,6 +3,22 @@ import { store } from '../store.js'
 
 export const accountsRouter = Router()
 
+/** 凭据占位符：接口只返回这个值，绝不返回真实 token。 */
+export const REDACTED_CREDENTIAL = '__REDACTED__'
+
+/** 对外序列化账号时抹掉 credentials 的真实值，只保留"已配置"信息。 */
+function redactAccount(account: any) {
+  if (!account) return account
+  const creds = account.credentials && typeof account.credentials === 'object' ? account.credentials : {}
+  const redacted: Record<string, string> = {}
+  for (const field of Object.keys(creds)) redacted[field] = REDACTED_CREDENTIAL
+  return {
+    ...account,
+    credentials: redacted,
+    hasCredentials: Object.keys(creds).length > 0,
+  }
+}
+
 // POST /accounts/validate-token — 必须在 /:id 之前注册
 accountsRouter.post('/accounts/validate-token', (_req, res) => {
   res.json({ valid: true })
@@ -32,7 +48,7 @@ accountsRouter.get('/accounts', (req, res) => {
       ...a,
       tokenExpiry: parseTokenExpiry(a.credentials)
     }))
-    res.json(accounts)
+    res.json(accounts.map(redactAccount))
   } catch (e: any) { res.status(500).json({ error: e.message }) }
 })
 
@@ -40,20 +56,36 @@ accountsRouter.get('/accounts/:id', (req, res) => {
   try {
     const found = store.getAccounts().find(a => a.id === req.params.id)
     if (!found) return res.status(404).json({ error: 'Not found' })
-    res.json(found)
+    res.json(redactAccount({ ...found, tokenExpiry: parseTokenExpiry(found.credentials) }))
   } catch (e: any) { res.status(500).json({ error: e.message }) }
 })
 
 accountsRouter.post('/accounts', (req, res) => {
-  try { res.status(201).json(store.addAccount(req.body)) } catch (e: any) { res.status(500).json({ error: e.message }) }
+  try { res.status(201).json(redactAccount(store.addAccount(req.body))) } catch (e: any) { res.status(500).json({ error: e.message }) }
 })
 
 accountsRouter.put('/accounts/:id', async (req, res) => {
   try {
+    // 合并语义：占位符 / 空值表示"保持原值"，避免编辑账号时把真实凭据覆盖成掩码
+    let credentialsChanged = false
+    if (req.body.credentials && typeof req.body.credentials === 'object') {
+      const existing = store.getAccounts().find(a => a.id === req.params.id)
+      const previous = (existing?.credentials as Record<string, any>) || {}
+      const merged: Record<string, any> = { ...previous }
+      for (const [field, value] of Object.entries(req.body.credentials)) {
+        if (value === REDACTED_CREDENTIAL || value === '' || value === null || value === undefined) continue
+        if (merged[field] !== value) {
+          merged[field] = value
+          credentialsChanged = true
+        }
+      }
+      req.body.credentials = merged
+    }
+
     const updated = store.updateAccount(req.params.id, req.body)
     if (!updated) return res.status(404).json({ error: 'Not found' })
-    // 如果更新了 credentials，自动触发一次真实验证
-    if (req.body.credentials) {
+    // 只有真实改动了凭据才触发一次真实验证
+    if (credentialsChanged) {
       try {
         const { forwardRequest } = await import('../proxy/forwarder.js')
         const provider = store.getProviders().find(p => p.id === updated.providerId)
@@ -69,9 +101,9 @@ accountsRouter.put('/accounts/:id', async (req, res) => {
       } catch (validateErr: any) {
         store.updateAccount(req.params.id, { status: 'error', errorMessage: validateErr.message })
       }
-      return res.json(store.getAccounts().find(a => a.id === req.params.id))
+      return res.json(redactAccount(store.getAccounts().find(a => a.id === req.params.id)))
     }
-    res.json(updated)
+    res.json(redactAccount(updated))
   } catch (e: any) { res.status(500).json({ error: e.message }) }
 })
 

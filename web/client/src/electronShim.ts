@@ -6,10 +6,23 @@
 
 const BASE = (import.meta as any).env?.VITE_API_URL || ''
 
+// 可选的管理密钥（服务端设置 MANAGEMENT_SECRET 时必需）
+function mgmtKey(): string {
+  try {
+    return window.sessionStorage.getItem('freeai.mgmtKey') || ''
+  } catch {
+    return ''
+  }
+}
+
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const headers: Record<string, string> = {}
+  if (body) headers['Content-Type'] = 'application/json'
+  const key = mgmtKey()
+  if (key) headers['X-Management-Key'] = key
   const res = await fetch(`${BASE}${path}`, {
     method,
-    headers: body ? { 'Content-Type': 'application/json' } : {},
+    headers,
     body: body ? JSON.stringify(body) : undefined,
   })
   const data = await res.json().catch(() => ({}))

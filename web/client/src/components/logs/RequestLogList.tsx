@@ -20,6 +20,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { api } from '@/api'
+import { useProvidersStore } from '@/stores/providersStore'
 import { Search, Trash2, RefreshCw, ChevronLeft, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -37,6 +38,10 @@ interface LogEntry {
 
 export function RequestLogList() {
   const { t } = useTranslation()
+  const providers = useProvidersStore(s => s.providers)
+  const accounts = useProvidersStore(s => s.accounts)
+  const providerLabel = (id?: string) => providers.find(p => p.id === id)?.name || id || '-'
+
   const [logs, setLogs] = useState<LogEntry[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [keyword, setKeyword] = useState('')
@@ -58,6 +63,12 @@ export function RequestLogList() {
 
   useEffect(() => {
     fetchLogs()
+    // 日志里存的是 providerId，供应商名字要单独取一次（直接从 URL 打开日志页时 store 是空的）
+    if (useProvidersStore.getState().providers.length === 0) {
+      api.getProviders()
+        .then(list => useProvidersStore.getState().setProviders(list))
+        .catch(() => { /* 取不到就退回显示 id */ })
+    }
   }, [fetchLogs])
 
   const filtered = logs.filter((log) => {
@@ -157,7 +168,7 @@ export function RequestLogList() {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-sm max-w-md truncate">{log.message}</TableCell>
-                    <TableCell className="text-xs t-hint">{log.providerId || '-'}</TableCell>
+                    <TableCell className="text-xs t-hint">{providerLabel(log.providerId)}</TableCell>
                   </TableRow>
                 ))
               )}

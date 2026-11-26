@@ -1,17 +1,21 @@
 # FreeAI-Gateway
 
 <p align="center">
-  <img src="logo.svg" alt="FreeAI-Gateway Logo" width="128" height="128">
+  <img src="logo.svg" alt="FreeAI-Gateway Logo" width="120" height="120">
+</p>
+
+<h3 align="center">一个端点，所有免费模型，客户端零改动</h3>
+
+<p align="center">
+  <strong>60 秒拿到免费大模型 API Key，然后把 Claude Code、Cline、Roo Code、Cherry Studio——任何 harness 或 Agent——指向同一个 OpenAI / Anthropic 兼容端点。</strong>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Release-v1.1.4--web-cyan?style=flat-square&logo=github" alt="Release">
   <img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square" alt="License">
-  <br>
-  <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React"></a>
-  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript"></a>
-  <a href="https://expressjs.com/"><img src="https://img.shields.io/badge/Express-4-000000?style=flat-square&logo=express&logoColor=white" alt="Express"></a>
-  <img src="https://img.shields.io/badge/Platform-Linux%20%7C%20macOS%20%7C%20Windows-lightgrey?style=flat-square" alt="Platform">
+  <img src="https://img.shields.io/badge/API-OpenAI%20%7C%20Anthropic-cyan?style=flat-square" alt="API">
+  <img src="https://img.shields.io/badge/Deploy-Docker%20%7C%20Render-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Deploy">
+  <a href="https://github.com/MacTian/FreeAI-Gateway/stargazers"><img src="https://img.shields.io/github/stars/MacTian/FreeAI-Gateway?style=flat-square&color=yellow" alt="Stars"></a>
 </p>
 
 <p align="center">
@@ -19,249 +23,181 @@
 </p>
 
 <p align="center">
-  <strong>基于 <a href="https://github.com/xiaoY233/Chat2API">Chat2API</a> 的 Web 版本 — 无需 Electron，直接部署运行</strong>
+  <img src="docs/screenshots/web-dashboard.png" alt="FreeAI-Gateway 仪表盘" width="100%">
 </p>
+
+---
+
+## 为什么值得用
+
+- 🆓 **免费 API Key，无需信用卡** —— 内置 OpenRouter、Groq、Google AI Studio、硅基流动、智谱开放平台、NVIDIA NIM、Mistral 预设，还有一个完全免注册的匿名渠道（Pollinations）。也可以直接登录 DeepSeek / GLM / Kimi / Qwen / MiniMax / Z.ai 网页版，把你已有的账号变成 API。
+- 🔌 **一套端点接所有 harness** —— OpenAI 客户端用 `/v1/chat/completions`，Anthropic 客户端（含 Claude Code）用 `/v1/messages`，完整 `tool_calls` ↔ `tool_use` 双向转换，Agent 的工具调用能真正跑起来。
+- 🧠 **自由混搭** —— 一个 Key 后面挂 15+ 供应商，支持模型映射、多 Key 轮询、按账号配额。
+- 📊 **看得见** —— 请求日志、成功率、延迟、模型/供应商用量、实时趋势图。
+- 🖥️ **单容器自托管** —— Key 和对话内容都不出你的机器。
+- 🛡️ **默认就安全** —— 默认只监听本机、管理面同源校验、API Key 默认开启、凭据接口脱敏。
 
 <p align="center">
-  <img src="docs/screenshots/preview.png" alt="FreeAI-Gateway 仪表盘" width="100%">
+  <a href="https://github.com/MacTian/FreeAI-Gateway"><strong>⭐ 如果它帮你省下了 API 账单，点个 Star</strong></a>
 </p>
 
 ---
 
-## 这是什么？
-
-FreeAI-Gateway 将主流 AI 对话服务的官方网页版封装为标准 **OpenAI 兼容** 与 **Anthropic 兼容** API。任何支持这两种协议的客户端 —— Cherry Studio、Cline、Kilo Code、Roo Code、Claude Code，或你自己的脚本 —— 都能直接使用这些渠道，无需购买官方商业 API。
-
-支持的供应商：**DeepSeek、GLM（智谱清言）、Kimi、MiniMax、Qwen（通义千问）、Z.ai、Perplexity**。
-
-本仓库是 **Web 版本**：把原版 Electron 桌面应用改造成纯 Node.js HTTP 服务，自带浏览器管理界面，可部署到服务器或容器中远程使用。
-
----
-
-## 原项目
-
-本项目 Fork 自 **[xiaoY233/Chat2API](https://github.com/xiaoY233/Chat2API)**，原作者 **xiaoY233**。
-
-原项目是一个基于 Electron 的桌面应用，将 DeepSeek、GLM、Kimi、MiniMax、Qwen、Z.ai 等官方 Web UI 逆向封装为 OpenAI 兼容 API。感谢原作者的出色工作。
-
----
-
-## 本版本的改进
-
-### 🚀 架构升级：桌面 → Web 服务
-
-| | 原版（Electron） | 本版（Web Edition） |
-|---|---|---|
-| 运行方式 | 桌面客户端 | HTTP 服务，浏览器访问 |
-| 部署 | 下载安装包 | `npm start`，支持服务器部署 |
-| 跨平台 | 需要打包不同平台安装包 | 任意有 Node.js 的环境 |
-| 资源占用 | Electron 进程较重 | 纯 Node.js，轻量 |
-| 远程访问 | ❌ 仅本机 | ✅ 可通过网络访问 |
-
-### 🎨 UI 全面重设计：Liquid Glass 风格
-
-- **Liquid Glass 视觉语言**：深色毛玻璃卡片，`backdrop-blur`，微光边框，统一 cyan 主色调
-- **仪表盘**：实时统计卡片 + 真实数据折线图（总计 / 成功 / 失败三线），供应商状态网格
-- **供应商管理**：账号卡片 glass 行式布局，状态徽章，能力标签（文本 / 多模态 / 图像 / 深度思考）
-- **日志页面**：趋势折线图卡片 + glass 表格，完整请求详情
-- **API 密钥页面**：统计卡片 + glass 表格 + 安全提示
-- **设置页面**：Tabs 布局，glass 圆角卡片，统一颜色系统
-- **全局 Dialog**：圆角 glass 风格，统一按钮样式
-
-### 📊 数据可视化升级
-
-- 仪表盘和日志页面的趋势图接入**真实后端数据**（`/api/logs/trend`）
-- 原版趋势图为静态占位，本版实时反映请求量变化
-- 折线图显示总计、成功、失败三条曲线，hover 显示具体数值
-
-### 🔧 功能修复与增强
-
-- **GLM**：非流式模式正确返回图片 URL；对话后自动删除会话
-- **Qwen**：修复 `handleStream` 第二参数导致的空响应；非流式 `tool_calls` 去重
-- **MiniMax**：适配新版 API 格式（标准 OpenAI SSE）；`uuid` / `user_id` 分离
-- **Kimi / DeepSeek / Qwen / Perplexity**：对话结束后自动清理会话，避免页面积累历史
-- **DeepSeek**：修复 WASM 导出函数名变更导致的 Challenge 失败
-- **Z.ai**：完整适配器接入，模型映射，`features` 字段精简
-- **工具调用**：修复流式 `[function_calls]` 分块导致的重复 emit
-- **单端口架构**：前后端统一端口，`.env` 控制开发端口，无硬编码
-- **账号状态**：更新 credentials 后自动验证有效性
-- 🆕 **Agent 多轮工具调用**：完整支持 Anthropic ↔ OpenAI 工具调用格式转换（`tool_use` ↔ `tool_calls`，`tool_result` ↔ `role: tool`），Claude Code 等 agent 客户端可在一个会话中执行多轮工具调用
-- 🆕 **Anthropic tools 透传**：`tools` 定义（`input_schema` → `parameters`）和 `tool_choice` 正确转换
-- 🆕 **流式 tool_use**：Anthropic 流式响应中 `content_block_start` / `content_block_delta`（`input_json_delta`）正确输出 tool_use blocks
-- 🆕 **默认多轮会话**：Session 模式默认从 `single` 改为 `multi`，`maxMessagesPerSession` 提升至 100，agent 对话开箱即用
-
----
-
-## 功能特性
-
-- ✅ **OpenAI 兼容 API**：标准 `/v1/chat/completions` 接口，无缝接入 Cherry Studio、Kilo Code、Cline 等
-- ✅ **Anthropic 兼容 API**：`/v1/messages` 接口，支持 Claude Code 等 Anthropic SDK 客户端，完整 `tool_calls` ↔ `tool_use` 双向转换
-- ✅ **多供应商支持**：GLM、Kimi、Qwen、MiniMax、Z.ai、DeepSeek、Perplexity
-- ✅ **多轮对话**：完整会话管理，上下文保留，默认 `multi` 模式
-- ✅ **Agent 多轮工具调用**：Anthropic `tool_use` / `tool_result` content blocks ↔ OpenAI `tool_calls` / `role: tool` 消息完整转换
-- ✅ **Function Calling**：通用工具调用，prompt engineering 实现，兼容所有模型
-- ✅ **流式输出**：SSE 实时流式响应，支持 tool_use content_block 流式输出
-- ✅ **图像生成**：GLM cogview，图片 URL 正确返回
-- ✅ **模型映射**：灵活的模型名称映射，支持通配符
-- ✅ **API Key 管理**：多 Key 轮询，权限控制
-- ✅ **实时监控**：请求趋势图、成功率、延迟统计
-- ✅ **免费 OpenAI 兼容渠道**：内置 OpenRouter、Google AI Studio、Groq、硅基流动、智谱开放平台、Mistral、NVIDIA NIM、本地 Ollama 预设
-- ✅ **Web 部署**：无需桌面环境，服务器直接运行
-
----
-
-## 免费 OpenAI 兼容渠道
-
-除了上面基于网页版的供应商，网关也能直连任何标准 OpenAI 兼容端点。**添加供应商 → 内置** 里已内置下列免费渠道，只需要填 API Key（Ollama 不需要）。
-
-| 预设 | API 端点 | 免费额度（2026-11 现状） | 典型免费模型 |
-|---|---|---|---|
-| OpenRouter | `https://openrouter.ai/api/v1` | 约 20 请求/分钟、50 次/天（充值 $10 后 1000 次/天） | `openrouter/free` 及多个 `*:free` 模型 |
-| Google AI Studio | `https://generativelanguage.googleapis.com/v1beta/openai` | 约 5–15 请求/分钟，按模型有每日额度 | `gemini-3.8-flash`、`gemini-3.5-flash-lite` |
-| Groq | `https://api.groq.com/openai/v1` | 约 30 请求/分钟、1000 次/天 | `openai/gpt-oss-120b`、`qwen/qwen3.8-27b` |
-| 硅基流动 | `https://api.siliconflow.cn/v1` | 部分小模型长期免费 | `Qwen/Qwen3.5-4B` |
-| 智谱开放平台 | `https://open.bigmodel.cn/api/paas/v4` | `*-Flash` 系列免费 | `glm-4.7-flash`、`glm-4.5-flash` |
-| Mistral | `https://api.mistral.ai/v1` | Experiment 层约每月 10 亿 token | `mistral-small-latest` |
-| NVIDIA NIM | `https://integrate.api.nvidia.com/v1` | 开发测试免费，约 40 请求/分钟 | `openai/gpt-oss-120b`、DeepSeek 系列 |
-| Ollama（本地） | `http://localhost:11434/v1` | 完全免费，跑在本机 | 你自己拉取的模型 |
-
-免费额度和模型名变化很快，长期依赖前请以各家价格页为准。要接其他兼容服务，用 **添加供应商 → 自定义**，填端点 + `/chat/completions` 路径，把 Key 存成账户的 `token` 即可。
-
-> 这些预设固定了 `vendor: generic`：即使供应商名字里带 "GLM" 或 "Qwen"，也会按 OpenAI 兼容 API 直连，而不会被误判成网页版适配器。
-
----
-
-## 快速开始
-
-### Docker 部署（推荐）
+## 60 秒开始
 
 ```bash
-# 克隆项目
 git clone https://github.com/MacTian/FreeAI-Gateway.git
 cd FreeAI-Gateway
 
 # 1. 构建前端
 cd web/client && npm install && npm run build && cd ../..
 
-# 2. 构建 Docker 镜像
+# 2. 构建并启动（http://localhost:3013）
 docker build -f web/Dockerfile -t freeai-gateway:latest .
-
-# 3. 启动容器（映射到 3013 端口）
 docker compose -f web/docker-compose.yml up -d
 ```
 
-访问 `http://localhost:3013` 即可。
+1. 打开 `http://localhost:3013`；
+2. **添加供应商 → 内置**，选一个免费渠道（比如 **Pollinations** 完全不需要 Key）；
+3. **添加账户**，填该平台的 API Key（Pollinations / Ollama 留空即可）；
+4. **API Keys** 页面生成 `sk-...`，拿去任何客户端用。
 
-> 数据持久化在 Docker volume `chat2api_data`，容器重建不丢失。
+不想用 Docker？`cd web/server && npm install && npm run dev`，3000 端口直接跑。
 
-### 本地开发
+---
 
-**要求：** Node.js 18+
+## 接入你的 harness / Agent
+
+只要支持 OpenAI 或 Anthropic 协议就能接，不用改代码：
+
+| Harness / Agent | 怎么接 |
+|---|---|
+| **Claude Code** | `ANTHROPIC_BASE_URL=https://your-host` + `ANTHROPIC_API_KEY=sk-...` |
+| **Cline / Roo Code / Kilo Code** | Provider 选 *OpenAI Compatible*，Base URL `https://your-host/v1`，Key 填 `sk-...` |
+| **Continue / Cursor / Zed** | OpenAI 兼容 Base URL `https://your-host/v1` |
+| **Codex CLI / OpenClaw / aider** | `OPENAI_BASE_URL=https://your-host/v1` |
+| **Cherry Studio / LobeChat / NextChat** | 添加 OpenAI 供应商，Base URL 填 `https://your-host/v1` |
+| **Dify / n8n / LangChain / LlamaIndex** | 用任意 OpenAI 或 Anthropic 集成 |
+| **自己的脚本** | `openai` / `anthropic` SDK 改 `base_url` |
 
 ```bash
-# 安装依赖
-cd web/server && npm install
-cd ../client && npm install
+# Claude Code
+ANTHROPIC_BASE_URL=https://your-host ANTHROPIC_API_KEY=sk-your-key claude
 
-# 启动后端（端口 3000，同时 serve 前端静态文件）
-cd web/server && npm run dev
-
-# 可选：前端热更新开发服务（端口 3013）
-cd web/client && npm run dev
+# OpenAI SDK
+OPENAI_BASE_URL=https://your-host/v1 OPENAI_API_KEY=sk-your-key
 ```
 
-生产环境：先构建前端（`cd web/client && npm run build`），再用 `npm start` 启动后端。
+再到 **模型管理** 里做名称映射，把 Claude 的模型名指到你手上的免费模型：
 
-### 部署到 Render
-
-仓库自带 `render.yaml`，使用 `web/Dockerfile.render` 构建镜像，以 `PORT=3000` 在 Render 免费套餐上运行。
-
-### 配置项
-
-| 变量 | 默认值 | 说明 |
-|---|---|---|
-| `PORT` | `3000` | 服务监听端口 |
-| `HOST` | `127.0.0.1` | 监听地址。容器里设为 `0.0.0.0`；默认只监听本机，局域网访问不到 |
-| `CHAT2API_DATA` | `~/.chat2api` | 数据目录（供应商、账号、密钥、日志） |
-| `MANAGEMENT_SECRET` | — | 设置后，所有 `/api` 请求必须带 `X-Management-Key` |
-| `CORS_ORIGINS` | — | 额外允许访问 `/api` 的来源（逗号分隔），例如独立的管理前端 |
-| `RATE_LIMIT_PER_MIN` | `240` | `/v1` 每 IP 每分钟请求上限，`0` 关闭 |
-| `TRUST_PROXY` | — | 放在反向代理后面时设为 `1`，限流才能取到真实客户端 IP |
-| `NODE_ENV` | — | 容器中为 `production` |
-
-### 安全默认值
-
-- 未设置 `HOST` 时只监听 `127.0.0.1`，本机安装不会被局域网访问。
-- `/api` 管理面拒绝跨源请求，只接受同源；独立管理前端用 `CORS_ORIGINS` 显式放行。
-- 公网暴露端口时请设置 `MANAGEMENT_SECRET`，首次打开 `https://your-host/#mgmt=<secret>` 即可写入浏览器会话（也可以自己带 `X-Management-Key` 头）。
-- API Key 校验默认开启：先在 **API Keys** 页面创建一个 Key。没有任何 Key 时，`/v1` 只允许本机回环地址调用。
-- 接口不再返回真实凭据：`GET /api/accounts` 返回 `__REDACTED__` 占位符，编辑账号时留空的字段会保留原值。
-- 对公网提供服务时，请放在 HTTPS 反向代理后面。
-
-健康检查接口：`/health`、`/healthz`、`/readyz`。
-
-### Claude Code 集成
-
-本项目支持 Anthropic 兼容 API，可直接作为 Claude Code 的后端：
-
-```bash
-export ANTHROPIC_BASE_URL=https://your-gateway-url.com
-export ANTHROPIC_API_KEY=sk-your-api-key
-claude
-
-# 或一行启动
-ANTHROPIC_BASE_URL=https://your-gateway-url.com ANTHROPIC_API_KEY=sk-your-api-key claude
-```
-
-在管理界面配置模型映射，将 Claude 模型名映射到实际供应商模型，例如：
-
-- `claude-sonnet-4-20250514` → `deepseek-v4-pro`
-- `claude-haiku-4-20251001` → `deepseek-v4-flash`
-
-### 更新部署
-
-```bash
-git pull
-
-# 重新构建前端
-cd web/client && npm run build && cd ../..
-
-# 重新构建镜像并重启
-docker build -f web/Dockerfile -t freeai-gateway:latest .
-docker compose -f web/docker-compose.yml up -d --force-recreate
+```text
+claude-sonnet-4-20250514 → openai-fast
+claude-haiku-4-20251001  → glm-4.7-flash
 ```
 
 ---
 
-## 供应商状态
+## 供应商
 
-| 供应商 | 对话 | 工具调用（OpenAI） | 工具调用（Anthropic） | 图像生成 | 状态 |
-|---|---|---|---|---|---|
-| GLM (智谱清言) | ✅ | ✅ | ✅ 通过 Anthropic API | ✅ cogview | 稳定 |
-| Kimi | ✅ | ✅ | ✅ 通过 Anthropic API | — | 稳定 |
-| Qwen (通义千问) | ✅ | ✅ | ✅ 通过 Anthropic API | — | 稳定 |
-| MiniMax | ✅ | — | — | — | 稳定 |
-| Z.ai | ✅ | — | — | — | 稳定 |
-| DeepSeek | ✅ | — | — | — | 稳定 |
-| Perplexity | ✅ | — | — | — | 不稳定（Cloudflare 拦截） |
+### 免费 OpenAI 兼容 API（内置预设）
 
-> Token 有效期因平台而异，过期后在管理界面更新即可。
+| 预设 | 端点 | 需要 Key | 免费额度（2026-11） |
+|---|---|---|---|
+| **Pollinations** | `text.pollinations.ai` | ❌ 免注册 | `openai-fast`（gpt-oss-20b），有速率限制 |
+| OpenRouter | `openrouter.ai/api/v1` | ✅ | 20 RPM、50 次/天（充值 $10 后 1000 次/天） |
+| Google AI Studio | `generativelanguage.googleapis.com/v1beta/openai` | ✅ | Gemini 3.x Flash 约 5–15 RPM |
+| Groq | `api.groq.com/openai/v1` | ✅ | 约 30 RPM、1000 次/天 |
+| 硅基流动 | `api.siliconflow.cn/v1` | ✅ | 部分小模型长期免费 |
+| 智谱开放平台 | `open.bigmodel.cn/api/paas/v4` | ✅ | `glm-4.7-flash`、`glm-4.5-flash` 免费 |
+| Mistral | `api.mistral.ai/v1` | ✅ | Experiment 层约每月 10 亿 token |
+| NVIDIA NIM | `integrate.api.nvidia.com/v1` | ✅ | 开发测试免费，约 40 RPM |
+| Ollama（本地） | `localhost:11434/v1` | ❌ 本地 | 你自己的硬件 |
+
+免费额度和模型名变化很快，长期依赖前请以各家价格页为准。要接别的兼容服务，用 **自定义供应商**：填端点 + `/chat/completions` 路径，Key 存成账户的 `token`。
+
+### 网页版供应商（使用你自己的登录账号）
+
+| 供应商 | 对话 | 工具调用（OpenAI） | 工具调用（Anthropic） | 图像 |
+|---|---|---|---|---|
+| GLM（智谱清言网页版） | ✅ | ✅ | ✅ | ✅ cogview |
+| Kimi | ✅ | ✅ | ✅ | — |
+| Qwen（通义千问） | ✅ | ✅ | ✅ | — |
+| MiniMax | ✅ | — | — | — |
+| Z.ai | ✅ | — | — | — |
+| DeepSeek | ✅ | — | — | — |
+| Perplexity | ✅ | — | — | —（Cloudflare，不稳定） |
+
+> 请使用你自己的账号，并遵守各平台的服务条款。免费政策随时可能调整。
+
+---
+
+## 界面截图
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/web-dashboard.png" alt="仪表盘"></td>
+    <td><img src="docs/screenshots/web-providers.png" alt="供应商管理"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/web-logs.png" alt="请求日志"></td>
+    <td><img src="docs/screenshots/web-models.png" alt="模型映射"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/web-api-keys.png" alt="API Key"></td>
+    <td><img src="docs/screenshots/web-settings.png" alt="设置"></td>
+  </tr>
+</table>
+
+---
+
+## 安全默认值
+
+- 未设置 `HOST` 时只监听 `127.0.0.1`；容器里显式设为 `0.0.0.0`。
+- `/api` 管理面拒绝跨源请求，可选 `MANAGEMENT_SECRET` 二次保护。
+- API Key 校验**默认开启**：先在 **API Keys** 页面创建一个。没有任何 Key 时，`/v1` 只接受本机回环调用。
+- 接口不返回真实凭据（`__REDACTED__`），编辑账号时留空的字段保留原值。
+- `/v1` 按 IP 限流，`/api` 请求体限制 1MB，Key 比较使用恒定时间算法。
+- 对公网提供服务时请放在 HTTPS 反向代理后面。
+
+## 配置项
+
+| 变量 | 默认值 | 说明 |
+|---|---|---|
+| `PORT` | `3000` | HTTP 端口 |
+| `HOST` | `127.0.0.1` | 监听地址（容器里设 `0.0.0.0`） |
+| `CHAT2API_DATA` | `~/.chat2api` | 数据目录 |
+| `MANAGEMENT_SECRET` | — | 设置后所有 `/api` 请求必须带 `X-Management-Key` |
+| `CORS_ORIGINS` | — | 额外允许访问 `/api` 的来源 |
+| `RATE_LIMIT_PER_MIN` | `240` | `/v1` 每 IP 每分钟上限（`0` 关闭） |
+| `TRUST_PROXY` | — | 反向代理后面设为 `1` |
+| `FORCE_IPV4` | `1` | 出站请求优先 IPv4；设为 `0` 恢复默认 |
+
+健康检查：`/health`、`/healthz`、`/readyz`。
+
+## 部署
+
+- **Docker** —— `web/Dockerfile` + `web/docker-compose.yml`（数据卷 `chat2api_data`）
+- **Render** —— 仓库自带 `render.yaml`，用 `web/Dockerfile.render` 免费套餐部署
+- **本地** —— `cd web/server && npm run dev`（同时托管 `web/client/dist`）
+
+更新：`git pull`，重新构建前端和镜像，`docker compose up -d --force-recreate`。
 
 ---
 
 ## 项目结构
 
 ```
-src/           Electron 桌面版（上游代码）
-web/server/    Web 版后端（Express + 各供应商 proxy 适配器）
-web/client/    Web 版前端（React + Vite + shadcn/ui）
-docs/          截图与工程说明文档
+web/server/    Express 网关：OpenAI + Anthropic API、适配器、存储
+web/client/    React + Vite 管理界面
+src/           原 Electron 桌面版（上游代码）
+docs/          截图与说明
 ```
 
----
+## 致谢与许可
 
-## License
+GPL-3.0。Fork 自 **[xiaoY233/Chat2API](https://github.com/xiaoY233/Chat2API)**，感谢原作者。
 
-GPL-3.0 — 与原项目保持一致。
-
-本项目基于 [xiaoY233/Chat2API](https://github.com/xiaoY233/Chat2API) 开发，感谢原作者的贡献。
+<p align="center">
+  如果 FreeAI-Gateway 帮你省了钱，一个 ⭐ 能让更多人看到它。<br>
+  <a href="https://github.com/MacTian/FreeAI-Gateway/stargazers">Star 项目</a> · <a href="https://github.com/MacTian/FreeAI-Gateway/issues">反馈问题</a> · <a href="https://github.com/MacTian/FreeAI-Gateway/pulls">提交 PR</a>
+</p>

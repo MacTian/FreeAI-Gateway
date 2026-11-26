@@ -598,7 +598,8 @@
     "logId": "Log ID",
     "copiedToClipboard": "Copied to clipboard",
     "copyFailed": "Copy Failed",
-    "unableToCopy": "Unable to copy to clipboard"
+    "unableToCopy": "Unable to copy to clipboard",
+    "searchPlaceholder": "Search logs..."
   },
   "settings": {
     "title": "Settings",
@@ -1024,6 +1025,13 @@
     "apiKey": "API Key (optional)",
     "apiKeyPlaceholder": "ollama",
     "apiKeyHelp": "Run ollama serve first; list models with ollama list."
+  },
+  "pollinations": {
+    "name": "Pollinations (no sign-up)",
+    "description": "Public free text endpoint with no account or API key; the anonymous tier serves gpt-oss-20b (openai-fast) with rate limits.",
+    "apiKey": "API Key (optional)",
+    "apiKeyPlaceholder": "Leave empty",
+    "apiKeyHelp": "No sign-up channel: leave the token empty when adding an account. Upstream returns 429 when rate-limited."
   },
   "name": "FreeAI-Gateway"
 }

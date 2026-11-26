@@ -598,7 +598,8 @@
     "logId": "日志 ID",
     "copiedToClipboard": "已复制到剪贴板",
     "copyFailed": "复制失败",
-    "unableToCopy": "无法复制到剪贴板"
+    "unableToCopy": "无法复制到剪贴板",
+    "searchPlaceholder": "搜索日志..."
   },
   "settings": {
     "title": "设置",
@@ -1024,6 +1025,13 @@
     "apiKey": "API Key（可留空）",
     "apiKeyPlaceholder": "ollama",
     "apiKeyHelp": "先在本机执行 ollama serve；模型名可用 ollama list 查看。"
+  },
+  "pollinations": {
+    "name": "Pollinations（免登录）",
+    "description": "公开的免费文本接口，无需注册或 API Key；匿名层提供 gpt-oss-20b（openai-fast），有速率限制。",
+    "apiKey": "API Key（可留空）",
+    "apiKeyPlaceholder": "留空即可",
+    "apiKeyHelp": "免登录渠道：添加账户时令牌留空即可。上游限流时会返回 429。"
   },
   "name": "FreeAI-Gateway"
 }

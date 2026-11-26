@@ -126,7 +126,10 @@ async function getAdapters() {
 
 // 根据 provider vendor/id 判断使用哪个适配器
 function getProviderVendor(provider: Provider): string {
-  const id = (provider as any).vendor || provider.id || ''
+  // 显式 vendor 优先：`generic` 的 OpenAI 兼容供应商即使名字里带
+  // "glm"/"qwen"/"deepseek" 也不能被下面的关键词匹配抢走
+  if (provider.vendor) return provider.vendor
+  const id = provider.id || ''
   const name = (provider.name || '').toLowerCase()
   const endpoint = (provider.apiEndpoint || '').toLowerCase()
   if (id === 'glm' || name.includes('glm') || name.includes('chatglm') || endpoint.includes('chatglm')) return 'glm'

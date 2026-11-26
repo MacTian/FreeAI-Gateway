@@ -969,5 +969,61 @@
     "expiredCleaned": "{{count}} expired sessions cleaned",
     "expiredCleanFailed": "Failed to clean expired sessions"
   },
+  "openrouter": {
+    "name": "OpenRouter (Free models)",
+    "description": "Aggregation gateway with 20+ :free models; free tier is about 20 RPM / 50 requests per day (1,000/day after $10 top-up).",
+    "apiKey": "API Key",
+    "apiKeyPlaceholder": "sk-or-v1-...",
+    "apiKeyHelp": "Create one at openrouter.ai/keys. Free model IDs end with :free; edit the provider to add more."
+  },
+  "google-ai": {
+    "name": "Google AI Studio (Gemini free tier)",
+    "description": "Google's OpenAI-compatible endpoint; Gemini 3.x Flash models have a free tier (about 5-15 RPM).",
+    "apiKey": "API Key",
+    "apiKeyPlaceholder": "AIza...",
+    "apiKeyHelp": "Create one at aistudio.google.com/app/apikey. Free-tier data may be used to improve Google products."
+  },
+  "groq": {
+    "name": "Groq (Free plan)",
+    "description": "Fast inference on a free plan: about 30 RPM / 1,000 requests per day with GPT-OSS, Qwen and Llama models.",
+    "apiKey": "API Key",
+    "apiKeyPlaceholder": "gsk_...",
+    "apiKeyHelp": "Create one at console.groq.com."
+  },
+  "siliconflow": {
+    "name": "SiliconFlow",
+    "description": "OpenAI-compatible gateway hosted in China; several small models are permanently free.",
+    "apiKey": "API Key",
+    "apiKeyPlaceholder": "sk-...",
+    "apiKeyHelp": "Create one at siliconflow.cn; see the pricing page for which models are free."
+  },
+  "zhipu-open": {
+    "name": "Zhipu Open Platform (free GLM models)",
+    "description": "Zhipu's official OpenAI-compatible API; GLM-4.7-Flash and GLM-4.5-Flash are free.",
+    "apiKey": "API Key",
+    "apiKeyPlaceholder": "...",
+    "apiKeyHelp": "Create one at open.bigmodel.cn/usercenter/apikeys. This is the official API, not the GLM web UI provider."
+  },
+  "mistral": {
+    "name": "Mistral (free Experiment tier)",
+    "description": "Mistral's OpenAI-compatible API; the Experiment tier offers roughly 1B tokens per month free.",
+    "apiKey": "API Key",
+    "apiKeyPlaceholder": "...",
+    "apiKeyHelp": "Create one at console.mistral.ai; free-tier data may be used for training."
+  },
+  "nvidia-nim": {
+    "name": "NVIDIA NIM (free dev tier)",
+    "description": "Open-model inference from build.nvidia.com, free for development, about 40 RPM.",
+    "apiKey": "API Key",
+    "apiKeyPlaceholder": "nvapi-...",
+    "apiKeyHelp": "Generate a key at build.nvidia.com."
+  },
+  "ollama": {
+    "name": "Ollama (local models)",
+    "description": "Local OpenAI-compatible endpoint; completely free and offline.",
+    "apiKey": "API Key (optional)",
+    "apiKeyPlaceholder": "ollama",
+    "apiKeyHelp": "Run ollama serve first; list models with ollama list."
+  },
   "name": "FreeAI-Gateway"
 }

@@ -105,7 +105,29 @@ FreeAI-Gateway 将主流 AI 对话服务的官方网页版封装为标准 **Open
 - ✅ **模型映射**：灵活的模型名称映射，支持通配符
 - ✅ **API Key 管理**：多 Key 轮询，权限控制
 - ✅ **实时监控**：请求趋势图、成功率、延迟统计
+- ✅ **免费 OpenAI 兼容渠道**：内置 OpenRouter、Google AI Studio、Groq、硅基流动、智谱开放平台、Mistral、NVIDIA NIM、本地 Ollama 预设
 - ✅ **Web 部署**：无需桌面环境，服务器直接运行
+
+---
+
+## 免费 OpenAI 兼容渠道
+
+除了上面基于网页版的供应商，网关也能直连任何标准 OpenAI 兼容端点。**添加供应商 → 内置** 里已内置下列免费渠道，只需要填 API Key（Ollama 不需要）。
+
+| 预设 | API 端点 | 免费额度（2026-11 现状） | 典型免费模型 |
+|---|---|---|---|
+| OpenRouter | `https://openrouter.ai/api/v1` | 约 20 请求/分钟、50 次/天（充值 $10 后 1000 次/天） | `openrouter/free` 及多个 `*:free` 模型 |
+| Google AI Studio | `https://generativelanguage.googleapis.com/v1beta/openai` | 约 5–15 请求/分钟，按模型有每日额度 | `gemini-3.8-flash`、`gemini-3.5-flash-lite` |
+| Groq | `https://api.groq.com/openai/v1` | 约 30 请求/分钟、1000 次/天 | `openai/gpt-oss-120b`、`qwen/qwen3.8-27b` |
+| 硅基流动 | `https://api.siliconflow.cn/v1` | 部分小模型长期免费 | `Qwen/Qwen3.5-4B` |
+| 智谱开放平台 | `https://open.bigmodel.cn/api/paas/v4` | `*-Flash` 系列免费 | `glm-4.7-flash`、`glm-4.5-flash` |
+| Mistral | `https://api.mistral.ai/v1` | Experiment 层约每月 10 亿 token | `mistral-small-latest` |
+| NVIDIA NIM | `https://integrate.api.nvidia.com/v1` | 开发测试免费，约 40 请求/分钟 | `openai/gpt-oss-120b`、DeepSeek 系列 |
+| Ollama（本地） | `http://localhost:11434/v1` | 完全免费，跑在本机 | 你自己拉取的模型 |
+
+免费额度和模型名变化很快，长期依赖前请以各家价格页为准。要接其他兼容服务，用 **添加供应商 → 自定义**，填端点 + `/chat/completions` 路径，把 Key 存成账户的 `token` 即可。
+
+> 这些预设固定了 `vendor: generic`：即使供应商名字里带 "GLM" 或 "Qwen"，也会按 OpenAI 兼容 API 直连，而不会被误判成网页版适配器。
 
 ---
 
@@ -159,8 +181,22 @@ cd web/client && npm run dev
 | 变量 | 默认值 | 说明 |
 |---|---|---|
 | `PORT` | `3000` | 服务监听端口 |
+| `HOST` | `127.0.0.1` | 监听地址。容器里设为 `0.0.0.0`；默认只监听本机，局域网访问不到 |
 | `CHAT2API_DATA` | `~/.chat2api` | 数据目录（供应商、账号、密钥、日志） |
+| `MANAGEMENT_SECRET` | — | 设置后，所有 `/api` 请求必须带 `X-Management-Key` |
+| `CORS_ORIGINS` | — | 额外允许访问 `/api` 的来源（逗号分隔），例如独立的管理前端 |
+| `RATE_LIMIT_PER_MIN` | `240` | `/v1` 每 IP 每分钟请求上限，`0` 关闭 |
+| `TRUST_PROXY` | — | 放在反向代理后面时设为 `1`，限流才能取到真实客户端 IP |
 | `NODE_ENV` | — | 容器中为 `production` |
+
+### 安全默认值
+
+- 未设置 `HOST` 时只监听 `127.0.0.1`，本机安装不会被局域网访问。
+- `/api` 管理面拒绝跨源请求，只接受同源；独立管理前端用 `CORS_ORIGINS` 显式放行。
+- 公网暴露端口时请设置 `MANAGEMENT_SECRET`，首次打开 `https://your-host/#mgmt=<secret>` 即可写入浏览器会话（也可以自己带 `X-Management-Key` 头）。
+- API Key 校验默认开启：先在 **API Keys** 页面创建一个 Key。没有任何 Key 时，`/v1` 只允许本机回环地址调用。
+- 接口不再返回真实凭据：`GET /api/accounts` 返回 `__REDACTED__` 占位符，编辑账号时留空的字段会保留原值。
+- 对公网提供服务时，请放在 HTTPS 反向代理后面。
 
 健康检查接口：`/health`、`/healthz`、`/readyz`。
 

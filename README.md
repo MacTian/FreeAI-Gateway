@@ -105,7 +105,29 @@ The upstream project is an Electron desktop application that reverse-engineers t
 - ✅ **Model mapping** — flexible name mapping with wildcard support
 - ✅ **API key management** — multiple keys with rotation and permission control
 - ✅ **Live monitoring** — request trends, success rate, latency statistics
+- ✅ **Free OpenAI-compatible providers** — built-in presets for OpenRouter, Google AI Studio, Groq, SiliconFlow, Zhipu Open Platform, Mistral, NVIDIA NIM and local Ollama
 - ✅ **Web deployment** — no desktop environment required; runs directly on a server
+
+---
+
+## Free OpenAI-compatible providers
+
+Besides the web-UI providers above, the gateway can forward to any standard OpenAI-compatible endpoint. The **Add Provider → Built-in** tab ships presets for the free channels below; you only need an API key (Ollama needs none).
+
+| Preset | API endpoint | Free tier (as of 2026-11) | Typical free models |
+|---|---|---|---|
+| OpenRouter | `https://openrouter.ai/api/v1` | ~20 RPM, 50 requests/day (1,000/day after $10 top-up) | `openrouter/free`, several `*:free` models |
+| Google AI Studio | `https://generativelanguage.googleapis.com/v1beta/openai` | ~5–15 RPM, daily quota per model | `gemini-3.8-flash`, `gemini-3.5-flash-lite` |
+| Groq | `https://api.groq.com/openai/v1` | ~30 RPM, 1,000 requests/day | `openai/gpt-oss-120b`, `qwen/qwen3.8-27b` |
+| SiliconFlow | `https://api.siliconflow.cn/v1` | a few small models are permanently free | `Qwen/Qwen3.5-4B` |
+| Zhipu Open Platform | `https://open.bigmodel.cn/api/paas/v4` | `*-Flash` models free | `glm-4.7-flash`, `glm-4.5-flash` |
+| Mistral | `https://api.mistral.ai/v1` | Experiment tier, ~1B tokens/month | `mistral-small-latest` |
+| NVIDIA NIM | `https://integrate.api.nvidia.com/v1` | free for development, ~40 RPM | `openai/gpt-oss-120b`, DeepSeek |
+| Ollama (local) | `http://localhost:11434/v1` | free, runs on your own machine | whatever you pulled |
+
+Free-tier limits and model names change often — verify on each provider's pricing page before relying on them. To add another compatible service, use **Add Provider → Custom**, set the endpoint and `/chat/completions` path, and store the key as the account's `token`.
+
+> These presets are pinned with `vendor: generic`, so a provider whose name contains "GLM" or "Qwen" is still forwarded as a plain OpenAI-compatible API rather than being routed to the web-UI adapter.
 
 ---
 
@@ -159,8 +181,22 @@ The repository ships `render.yaml`, which builds `web/Dockerfile.render` and run
 | Variable | Default | Description |
 |---|---|---|
 | `PORT` | `3000` | HTTP port of the server |
+| `HOST` | `127.0.0.1` | Bind address. Containers set `0.0.0.0`; the default keeps a local install off the LAN |
 | `CHAT2API_DATA` | `~/.chat2api` | Data directory (providers, accounts, keys, logs) |
+| `MANAGEMENT_SECRET` | — | When set, every `/api` request must send it as `X-Management-Key` |
+| `CORS_ORIGINS` | — | Extra origins allowed to call `/api` (comma-separated), e.g. a separate admin host |
+| `RATE_LIMIT_PER_MIN` | `240` | Per-IP request cap on `/v1`; `0` disables it |
+| `TRUST_PROXY` | — | Set to `1` behind a reverse proxy so rate limiting sees the client IP |
 | `NODE_ENV` | — | `production` in containers |
+
+### Security defaults
+
+- The server binds to `127.0.0.1` unless `HOST` says otherwise, so a local install is not reachable from the LAN.
+- `/api` (the admin console) rejects cross-origin requests and only answers same-origin ones; add `CORS_ORIGINS` for a separate admin frontend.
+- Set `MANAGEMENT_SECRET` when exposing the port publicly. Open `https://your-host/#mgmt=<secret>` once to store it in the browser session (or send `X-Management-Key` yourself).
+- API key verification is on by default. Create a key on the **API Keys** page — `/v1` accepts unauthenticated requests only from loopback while no key exists.
+- Provider credentials are never returned by the API: `GET /api/accounts` returns `__REDACTED__` placeholders, and editing an account keeps the stored values when a field is left blank.
+- Put the service behind HTTPS when it is reachable from the internet.
 
 Health endpoints: `/health`, `/healthz`, `/readyz`.
 

@@ -50,6 +50,8 @@ export interface Provider {
   id: string
   name: string
   type: ProviderType
+  /** 强制指定 vendor：'generic' 表示走 OpenAI 兼容直连，跳过内置适配器 */
+  vendor?: string
   authType: AuthType
   apiEndpoint: string
   chatPath?: string

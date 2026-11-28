@@ -1,0 +1,190 @@
+{
+  "generated_at": "2026-11-28T15:30:00.000Z",
+  "source": "data/providers.json",
+  "methodology": "Metadata is maintained in-repo. Status values are updated only after a live protocol check; unverified entries must not be presented as operational.",
+  "summary": {
+    "total_providers": 16,
+    "api_presets": 9,
+    "web_accounts": 7,
+    "operational": 0,
+    "unverified": 16
+  },
+  "providers": [
+    {
+      "id": "openrouter",
+      "name": "OpenRouter (free models)",
+      "kind": "api",
+      "status": "unverified",
+      "last_verified_at": null,
+      "protocols": [
+        "openai-chat"
+      ],
+      "free_tier": "~20 RPM / 50 requests per day; 1,000/day after a one-time $10 top-up"
+    },
+    {
+      "id": "google-ai",
+      "name": "Google AI Studio (Gemini free tier)",
+      "kind": "api",
+      "status": "unverified",
+      "last_verified_at": null,
+      "protocols": [
+        "openai-chat"
+      ],
+      "free_tier": "Approximately 5-15 RPM on eligible Gemini Flash models"
+    },
+    {
+      "id": "groq",
+      "name": "Groq (free plan)",
+      "kind": "api",
+      "status": "unverified",
+      "last_verified_at": null,
+      "protocols": [
+        "openai-chat"
+      ],
+      "free_tier": "Approximately 30 RPM / 1,000 requests per day"
+    },
+    {
+      "id": "siliconflow",
+      "name": "SiliconFlow",
+      "kind": "api",
+      "status": "unverified",
+      "last_verified_at": null,
+      "protocols": [
+        "openai-chat"
+      ],
+      "free_tier": "Selected small models are permanently free"
+    },
+    {
+      "id": "zhipu-open",
+      "name": "Zhipu Open Platform (free GLM models)",
+      "kind": "api",
+      "status": "unverified",
+      "last_verified_at": null,
+      "protocols": [
+        "openai-chat"
+      ],
+      "free_tier": "GLM-4.7-Flash and GLM-4.5-Flash are listed as free"
+    },
+    {
+      "id": "mistral",
+      "name": "Mistral (Experiment tier)",
+      "kind": "api",
+      "status": "unverified",
+      "last_verified_at": null,
+      "protocols": [
+        "openai-chat"
+      ],
+      "free_tier": "Experiment tier, approximately 1B tokens per month"
+    },
+    {
+      "id": "nvidia-nim",
+      "name": "NVIDIA NIM (free development tier)",
+      "kind": "api",
+      "status": "unverified",
+      "last_verified_at": null,
+      "protocols": [
+        "openai-chat"
+      ],
+      "free_tier": "Free for development, approximately 40 RPM"
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama (local models)",
+      "kind": "api",
+      "status": "unverified",
+      "last_verified_at": null,
+      "protocols": [
+        "openai-chat"
+      ],
+      "free_tier": "Free forever when self-hosted"
+    },
+    {
+      "id": "pollinations",
+      "name": "Pollinations (no sign-up)",
+      "kind": "api",
+      "status": "unverified",
+      "last_verified_at": null,
+      "protocols": [
+        "openai-chat"
+      ],
+      "free_tier": "Anonymous, rate-limited access"
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "kind": "web",
+      "status": "unverified",
+      "last_verified_at": null,
+      "protocols": [
+        "web-account"
+      ],
+      "free_tier": "Uses the user's existing web account"
+    },
+    {
+      "id": "glm",
+      "name": "GLM (Zhipu web)",
+      "kind": "web",
+      "status": "unverified",
+      "last_verified_at": null,
+      "protocols": [
+        "web-account"
+      ],
+      "free_tier": "Uses the user's existing web account"
+    },
+    {
+      "id": "kimi",
+      "name": "Kimi",
+      "kind": "web",
+      "status": "unverified",
+      "last_verified_at": null,
+      "protocols": [
+        "web-account"
+      ],
+      "free_tier": "Uses the user's existing web account"
+    },
+    {
+      "id": "qwen",
+      "name": "Qwen (Tongyi)",
+      "kind": "web",
+      "status": "unverified",
+      "last_verified_at": null,
+      "protocols": [
+        "web-account"
+      ],
+      "free_tier": "Uses the user's existing web account"
+    },
+    {
+      "id": "minimax",
+      "name": "MiniMax",
+      "kind": "web",
+      "status": "unverified",
+      "last_verified_at": null,
+      "protocols": [
+        "web-account"
+      ],
+      "free_tier": "Uses the user's existing web account"
+    },
+    {
+      "id": "zai",
+      "name": "Z.ai",
+      "kind": "web",
+      "status": "unverified",
+      "last_verified_at": null,
+      "protocols": [
+        "web-account"
+      ],
+      "free_tier": "Uses the user's existing web account"
+    },
+    {
+      "id": "perplexity",
+      "name": "Perplexity",
+      "kind": "web",
+      "status": "unverified",
+      "last_verified_at": null,
+      "protocols": [
+        "web-account"
+      ],
+      "free_tier": "Uses the user's existing web account"
+    }
+  ]
+}

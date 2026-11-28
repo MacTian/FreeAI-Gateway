@@ -1,0 +1,60 @@
+name: Provider catalog update
+description: Add, remove, or correct a provider entry
+title: "[Provider]: "
+labels: ["provider"]
+body:
+  - type: input
+    id: provider
+    attributes:
+      label: Provider name
+    validations:
+      required: true
+  - type: input
+    id: docs
+    attributes:
+      label: Official documentation or API key page
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Provider type
+      options:
+        - Official public API
+        - Third-party OpenAI-compatible API
+        - Web-account integration
+        - Local/self-hosted
+    validations:
+      required: true
+  - type: input
+    id: base-url
+    attributes:
+      label: Upstream base URL
+    validations:
+      required: true
+  - type: textarea
+    id: limits
+    attributes:
+      label: Free tier, rate limits, and account requirements
+      description: Include whether a card, phone verification, or paid top-up is required.
+    validations:
+      required: true
+  - type: input
+    id: verified-at
+    attributes:
+      label: Last verified date
+      placeholder: YYYY-MM-DD
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Verification evidence
+      description: Link or paste a redacted command/result that demonstrates the protocol works.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: This provider uses a documented public API or an account I control.
+          required: true
+        - label: I did not include credentials or private session data.
+          required: true

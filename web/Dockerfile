@@ -1,19 +1,24 @@
-# ---- 构建后端依赖 ----
+# Build the web client and server in one reproducible image.
+FROM node:20-alpine AS client-builder
+WORKDIR /app/client
+COPY web/client/package*.json ./
+RUN npm install --legacy-peer-deps
+COPY web/client/ ./
+RUN npm run build
+
 FROM node:20-alpine AS server-builder
 WORKDIR /app/server
 COPY web/server/package*.json ./
-RUN npm install
+RUN npm install --legacy-peer-deps
 COPY web/server/ ./
 
-# ---- 最终镜像 ----
 FROM node:20-alpine
 WORKDIR /app
+RUN apk add --no-cache curl
 
-# 复制后端（含 node_modules）
 COPY --from=server-builder /app/server ./server
-
-# 直接复制本地已构建的前端静态文件
-COPY web/client/dist ./client/dist
+COPY --from=client-builder /app/client/dist ./client/dist
+COPY sha3_wasm_bg.7b9ca65ddd.wasm ./server/
 
 EXPOSE 3000
 

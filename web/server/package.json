@@ -1,6 +1,6 @@
 {
-  "name": "chat2api-web-server",
-  "version": "1.0.0",
+  "name": "freeai-gateway-web-server",
+  "version": "1.2.0",
   "type": "module",
   "scripts": {
     "dev": "tsx watch index.ts",

@@ -4,17 +4,18 @@
   <img src="logo.svg" alt="FreeAI-Gateway Logo" width="120" height="120">
 </p>
 
-<h3 align="center">一个端点，所有免费模型，客户端零改动</h3>
+<h3 align="center">一个端点，连接你配置的免费模型，客户端零改动</h3>
 
 <p align="center">
   <strong>60 秒拿到免费大模型 API Key，然后把 Claude Code、Cline、Roo Code、Cherry Studio——任何 harness 或 Agent——指向同一个 OpenAI / Anthropic 兼容端点。</strong>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Release-v1.1.4--web-cyan?style=flat-square&logo=github" alt="Release">
+  <a href="https://github.com/MacTian/FreeAI-Gateway/releases"><img src="https://img.shields.io/github/v/release/MacTian/FreeAI-Gateway?style=flat-square&label=release" alt="Release"></a>
   <img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square" alt="License">
   <img src="https://img.shields.io/badge/API-OpenAI%20%7C%20Anthropic-cyan?style=flat-square" alt="API">
   <img src="https://img.shields.io/badge/Deploy-Docker%20%7C%20Render-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Deploy">
+  <a href="STATUS.md"><img src="https://img.shields.io/badge/Provider%20status-unverified-lightgrey?style=flat-square" alt="Provider status"></a>
   <a href="https://github.com/MacTian/FreeAI-Gateway/stargazers"><img src="https://img.shields.io/github/stars/MacTian/FreeAI-Gateway?style=flat-square&color=yellow" alt="Stars"></a>
 </p>
 
@@ -49,10 +50,7 @@
 git clone https://github.com/MacTian/FreeAI-Gateway.git
 cd FreeAI-Gateway
 
-# 1. 构建前端
-cd web/client && npm install && npm run build && cd ../..
-
-# 2. 构建并启动（http://localhost:3013）
+# 一次构建前端和后端镜像
 docker build -f web/Dockerfile -t freeai-gateway:latest .
 docker compose -f web/docker-compose.yml up -d
 ```
@@ -62,7 +60,7 @@ docker compose -f web/docker-compose.yml up -d
 3. **添加账户**，填该平台的 API Key（Pollinations / Ollama 留空即可）；
 4. **API Keys** 页面生成 `sk-...`，拿去任何客户端用。
 
-不想用 Docker？`cd web/server && npm install && npm run dev`，3000 端口直接跑。
+本地运行：先执行 `cd web/client && npm install && npm run build`，再执行 `cd web/server && npm install && npm run dev`，服务端会在 3000 端口托管前端。
 
 ---
 
@@ -99,6 +97,8 @@ claude-haiku-4-20251001  → glm-4.7-flash
 
 ## 供应商
 
+机器可读目录位于 [`data/providers.json`](data/providers.json)，生成的说明见 [`docs/providers.md`](docs/providers.md)，当前验证状态见 [`STATUS.md`](STATUS.md)。
+
 ### 免费 OpenAI 兼容 API（内置预设）
 
 | 预设 | 端点 | 需要 Key | 免费额度（2026-11） |
@@ -128,6 +128,13 @@ claude-haiku-4-20251001  → glm-4.7-flash
 | Perplexity | ✅ | — | — | —（Cloudflare，不稳定） |
 
 > 请使用你自己的账号，并遵守各平台的服务条款。免费政策随时可能调整。
+
+### 已验证与未验证
+
+- **官方 API/第三方 API 预设**使用公开文档中的端点。
+- **网页账号型供应商**使用你本人账号的会话，不属于官方公开 API。
+- 初始目录统一标记为 **unverified**，只有实际协议检查成功并写入时间后才会标记为 operational。
+- 免费额度、模型 ID、网页会话和服务条款会频繁变化，不应把目录当作永久可用承诺。
 
 ---
 
@@ -165,7 +172,7 @@ claude-haiku-4-20251001  → glm-4.7-flash
 |---|---|---|
 | `PORT` | `3000` | HTTP 端口 |
 | `HOST` | `127.0.0.1` | 监听地址（容器里设 `0.0.0.0`） |
-| `CHAT2API_DATA` | `~/.chat2api` | 数据目录 |
+| `FREEAIGATEWAY_DATA` | `~/.chat2api` | 数据目录；仍兼容旧的 `CHAT2API_DATA` |
 | `MANAGEMENT_SECRET` | — | 设置后所有 `/api` 请求必须带 `X-Management-Key` |
 | `CORS_ORIGINS` | — | 额外允许访问 `/api` 的来源 |
 | `RATE_LIMIT_PER_MIN` | `240` | `/v1` 每 IP 每分钟上限（`0` 关闭） |
@@ -176,7 +183,7 @@ claude-haiku-4-20251001  → glm-4.7-flash
 
 ## 部署
 
-- **Docker** —— `web/Dockerfile` + `web/docker-compose.yml`（数据卷 `chat2api_data`）
+- **Docker** —— `web/Dockerfile` + `web/docker-compose.yml`（数据卷 `freeai_gateway_data`）
 - **Render** —— 仓库自带 `render.yaml`，用 `web/Dockerfile.render` 免费套餐部署
 - **本地** —— `cd web/server && npm run dev`（同时托管 `web/client/dist`）
 
@@ -187,15 +194,19 @@ claude-haiku-4-20251001  → glm-4.7-flash
 ## 项目结构
 
 ```
-web/server/    Express 网关：OpenAI + Anthropic API、适配器、存储
-web/client/    React + Vite 管理界面
-src/           原 Electron 桌面版（上游代码）
-docs/          截图与说明
+web/server/       Express 网关：OpenAI + Anthropic API、适配器、存储
+web/client/       React + Vite 管理界面
+src/              原 Electron 桌面版（上游代码）
+data/             供应商目录与生成的状态快照
+code-examples/    可直接复制的接入示例
+docs/             供应商文档、截图、审查与测试计划
 ```
 
 ## 致谢与许可
 
 GPL-3.0。Fork 自 **[xiaoY233/Chat2API](https://github.com/xiaoY233/Chat2API)**，感谢原作者。
+
+发布供应商变更或公网部署前，请阅读 [`CONTRIBUTING.md`](CONTRIBUTING.md)、[`SECURITY.md`](SECURITY.md) 和 [`STATUS.md`](STATUS.md)。
 
 <p align="center">
   如果 FreeAI-Gateway 帮你省了钱，一个 ⭐ 能让更多人看到它。<br>

@@ -1,12 +1,12 @@
 version: '3.8'
 
 services:
-  chat2api:
+  freeai-gateway:
     image: freeai-gateway:latest
     ports:
       - "3013:3000"
     volumes:
-      - chat2api_data:/root/.chat2api
+      - freeai_gateway_data:/root/.chat2api
     environment:
       - NODE_ENV=production
       - PORT=3000
@@ -20,4 +20,4 @@ services:
     restart: unless-stopped
 
 volumes:
-  chat2api_data:
+  freeai_gateway_data:

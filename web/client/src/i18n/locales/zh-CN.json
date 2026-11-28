@@ -4,7 +4,7 @@
     "switchToChinese": "切换到中文"
   },
   "app": {
-    "name": "Chat2API",
+    "name": "FreeAI-Gateway",
     "description": "AI API 代理管理系统"
   },
   "nav": {

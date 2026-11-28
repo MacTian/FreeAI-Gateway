@@ -4,17 +4,18 @@
   <img src="logo.svg" alt="FreeAI-Gateway Logo" width="120" height="120">
 </p>
 
-<h3 align="center">One endpoint. Every free model. Zero client changes.</h3>
+<h3 align="center">One endpoint. Your free providers. Zero client changes.</h3>
 
 <p align="center">
   <strong>Get a free LLM API key in 60 seconds, then point Claude Code, Cline, Roo Code, Cherry Studio — any harness or agent — at a single OpenAI/Anthropic-compatible endpoint.</strong>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Release-v1.1.4--web-cyan?style=flat-square&logo=github" alt="Release">
+  <a href="https://github.com/MacTian/FreeAI-Gateway/releases"><img src="https://img.shields.io/github/v/release/MacTian/FreeAI-Gateway?style=flat-square&label=release" alt="Release"></a>
   <img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square" alt="License">
   <img src="https://img.shields.io/badge/API-OpenAI%20%7C%20Anthropic-cyan?style=flat-square" alt="API">
   <img src="https://img.shields.io/badge/Deploy-Docker%20%7C%20Render-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Deploy">
+  <a href="STATUS.md"><img src="https://img.shields.io/badge/Provider%20status-unverified-lightgrey?style=flat-square" alt="Provider status"></a>
   <a href="https://github.com/MacTian/FreeAI-Gateway/stargazers"><img src="https://img.shields.io/github/stars/MacTian/FreeAI-Gateway?style=flat-square&color=yellow" alt="Stars"></a>
 </p>
 
@@ -49,10 +50,7 @@
 git clone https://github.com/MacTian/FreeAI-Gateway.git
 cd FreeAI-Gateway
 
-# 1. Build the frontend
-cd web/client && npm install && npm run build && cd ../..
-
-# 2. Build and start (http://localhost:3013)
+# Build the frontend and backend in one container
 docker build -f web/Dockerfile -t freeai-gateway:latest .
 docker compose -f web/docker-compose.yml up -d
 ```
@@ -62,7 +60,7 @@ docker compose -f web/docker-compose.yml up -d
 3. **Add Account** — paste the API key from that provider (leave blank for Pollinations / Ollama);
 4. **API Keys** — create `sk-...`, then use it anywhere.
 
-Prefer bare metal? `cd web/server && npm install && npm run dev` serves everything on port 3000.
+Prefer bare metal? Build the client with `cd web/client && npm install && npm run build`, then run `cd web/server && npm install && npm run dev`. The server serves the built client on port 3000.
 
 ---
 
@@ -99,6 +97,8 @@ claude-haiku-4-20251001  → glm-4.7-flash
 
 ## Providers
 
+The machine-readable catalog lives in [`data/providers.json`](data/providers.json). Generated documentation is available in [`docs/providers.md`](docs/providers.md), and the current verification state is in [`STATUS.md`](STATUS.md).
+
 ### Free OpenAI-compatible APIs (built-in presets)
 
 | Preset | Endpoint | Key needed | Free tier (2026-11) |
@@ -128,6 +128,13 @@ Limits and model IDs move fast — check each provider's pricing page. Adding an
 | Perplexity | ✅ | — | — | — (Cloudflare, unstable) |
 
 > Use your own accounts and respect each service's terms. Free tiers can change or disappear overnight.
+
+### What is verified, and what is not
+
+- **Official/API presets** use documented public endpoints.
+- **Web-account providers** use a session from an account you control; they are not official public APIs.
+- The initial catalog ships as **unverified** until a live protocol check records a timestamp.
+- Free limits, model IDs, web sessions, and provider policies change frequently. Do not treat the catalog as a permanent availability guarantee.
 
 ---
 
@@ -165,7 +172,7 @@ Limits and model IDs move fast — check each provider's pricing page. Adding an
 |---|---|---|
 | `PORT` | `3000` | HTTP port |
 | `HOST` | `127.0.0.1` | Bind address (`0.0.0.0` in containers) |
-| `CHAT2API_DATA` | `~/.chat2api` | Data directory |
+| `FREEAIGATEWAY_DATA` | `~/.chat2api` | Data directory (legacy `CHAT2API_DATA` remains supported) |
 | `MANAGEMENT_SECRET` | — | Require `X-Management-Key` on every `/api` call |
 | `CORS_ORIGINS` | — | Extra origins allowed to call `/api` |
 | `RATE_LIMIT_PER_MIN` | `240` | Per-IP cap on `/v1` (`0` disables) |
@@ -176,7 +183,7 @@ Health endpoints: `/health`, `/healthz`, `/readyz`.
 
 ## Deployment
 
-- **Docker** — `web/Dockerfile` + `web/docker-compose.yml` (data volume `chat2api_data`)
+- **Docker** — `web/Dockerfile` + `web/docker-compose.yml` (data volume `freeai_gateway_data`)
 - **Render** — `render.yaml` builds `web/Dockerfile.render` on the free plan
 - **Local** — `cd web/server && npm run dev` (serves the built client from `web/client/dist`)
 
@@ -187,15 +194,19 @@ Updating: `git pull`, rebuild the client and image, `docker compose up -d --forc
 ## Project layout
 
 ```
-web/server/    Express gateway: OpenAI + Anthropic APIs, adapters, store
-web/client/    React + Vite admin UI
-src/           Original Electron desktop edition (upstream code)
-docs/          Screenshots and notes
+web/server/       Express gateway: OpenAI + Anthropic APIs, adapters, store
+web/client/       React + Vite admin UI
+src/              Original Electron desktop edition (upstream code)
+data/             Provider catalog and generated status snapshot
+code-examples/    Copy-paste integration examples
+docs/             Provider docs, screenshots, reviews, and test plans
 ```
 
 ## Credits & license
 
 GPL-3.0. Forked from **[xiaoY233/Chat2API](https://github.com/xiaoY233/Chat2API)** — thanks to the original author.
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), and [`STATUS.md`](STATUS.md) before publishing a provider change or deploying publicly.
 
 <p align="center">
   If FreeAI-Gateway saves you money, a ⭐ helps other people find it.<br>

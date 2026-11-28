@@ -1,4 +1,4 @@
-# Chat2API Web 版
+# FreeAI-Gateway Web 版
 
 Electron 桌面版改造为纯 Web 应用，支持 Docker 部署。
 
@@ -33,8 +33,8 @@ open http://localhost:3000
 
 ## 数据存储
 
-- 默认数据目录：`~/.chat2api/`
-- Docker 部署使用 named volume `chat2api_data`
+- 默认数据目录：`~/.chat2api/`（兼容旧路径）
+- Docker 部署使用 named volume `freeai_gateway_data`
 - 可通过环境变量 `CHAT2API_DATA` 自定义路径
 
 ## 环境变量
@@ -42,7 +42,7 @@ open http://localhost:3000
 | 变量 | 默认值 | 说明 |
 |------|--------|------|
 | `PORT` | `3000` | 后端监听端口 |
-| `CHAT2API_DATA` | `~/.chat2api` | 数据存储目录 |
+| `FREEAIGATEWAY_DATA` | `~/.chat2api` | 数据存储目录；仍兼容 `CHAT2API_DATA` |
 | `VITE_API_URL` | `http://localhost:3000` | 前端 API 地址（开发用）|
 
 ## API 接口

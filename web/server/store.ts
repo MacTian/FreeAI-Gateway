@@ -43,7 +43,10 @@ interface SessionRecord {
   messages: any[]
 }
 
-const DATA_DIR = process.env.CHAT2API_DATA || join(homedir(), '.chat2api')
+const DATA_DIR =
+  process.env.FREEAIGATEWAY_DATA ||
+  process.env.CHAT2API_DATA ||
+  join(homedir(), '.chat2api')
 
 if (!existsSync(DATA_DIR)) mkdirSync(DATA_DIR, { recursive: true })
 

@@ -17,7 +17,7 @@ modelsRouter.get('/models', (_req, res) => {
       id,
       object: 'model',
       created: Date.now(),
-      owned_by: 'chat2api',
+      owned_by: 'freeai-gateway',
     }))
     res.json({ object: 'list', data })
   } catch (e: any) {

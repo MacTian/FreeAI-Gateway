@@ -90,7 +90,7 @@ v1Router.get('/models', apiKeyAuth, (_req: Request, res: Response) => {
   if (config.modelMappings) {
     for (const [reqModel] of Object.entries(config.modelMappings)) {
       if (!models.find(m => m.id === reqModel)) {
-        models.push({ id: reqModel, object: 'model', created: Math.floor(Date.now() / 1000), owned_by: 'chat2api' })
+        models.push({ id: reqModel, object: 'model', created: Math.floor(Date.now() / 1000), owned_by: 'freeai-gateway' })
       }
     }
   }

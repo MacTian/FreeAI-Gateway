@@ -214,7 +214,7 @@ if (existsSync(clientDist)) {
 }
 
 app.listen(PORT, HOST, () => {
-  console.log(`Chat2API Web Server running on http://${HOST}:${PORT}`)
+  console.log(`FreeAI-Gateway Web Server running on http://${HOST}:${PORT}`)
   if (HOST === '0.0.0.0' && !MANAGEMENT_SECRET) {
     console.warn('[Security] Listening on all interfaces without MANAGEMENT_SECRET — the /api console is only protected by same-origin checks. Put it behind an authenticating reverse proxy or set MANAGEMENT_SECRET.')
   }

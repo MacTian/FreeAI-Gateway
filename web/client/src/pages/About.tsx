@@ -1,7 +1,7 @@
 import logoIcon from '@/assets/icons/logo.svg'
 
 export function About() {
-  const version = 'v1.0.0'
+  const version = 'v1.2.0'
 
   return (
     <div className="min-h-[calc(100vh-48px)] flex flex-col items-center justify-center p-6 md:p-12 relative">
@@ -30,7 +30,7 @@ export function About() {
         {/* 链接网格 */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full mb-10">
           <a
-            href="https://github.com/spf0209/FreeAI-Gateway"
+            href="https://github.com/MacTian/FreeAI-Gateway"
             target="_blank"
             rel="noopener noreferrer"
             className="group p-4 rounded-2xl bg-white/5 border border-white/5 hover:border-cyan-400/30 transition-all duration-300 flex flex-col items-center gap-3"
@@ -41,7 +41,9 @@ export function About() {
             <span className="text-sm font-medium t-body group-hover:t-heading transition-colors">GitHub 代码仓库</span>
           </a>
           <a
-            href="#"
+            href="https://github.com/MacTian/FreeAI-Gateway#quick-start-60-seconds"
+            target="_blank"
+            rel="noopener noreferrer"
             className="group p-4 rounded-2xl bg-white/5 border border-white/5 hover:border-cyan-400/30 transition-all duration-300 flex flex-col items-center gap-3"
           >
             <div className="w-10 h-10 rounded-full bg-av-surface-high flex items-center justify-center t-sub group-hover:text-cyan-400 group-hover:bg-cyan-400/10 transition-colors">
@@ -50,7 +52,7 @@ export function About() {
             <span className="text-sm font-medium t-body group-hover:t-heading transition-colors">文档中心</span>
           </a>
           <a
-            href="https://github.com/spf0209/FreeAI-Gateway/issues"
+            href="https://github.com/MacTian/FreeAI-Gateway/issues"
             target="_blank"
             rel="noopener noreferrer"
             className="group p-4 rounded-2xl bg-white/5 border border-white/5 hover:border-cyan-400/30 transition-all duration-300 flex flex-col items-center gap-3"
@@ -70,7 +72,7 @@ export function About() {
           <p className="text-[11px] font-bold tracking-[0.2em] t-sub uppercase">
             由{' '}
             <a
-              href="https://github.com/spf0209/FreeAI-Gateway"
+              href="https://github.com/xiaoY233/Chat2API"
               target="_blank"
               rel="noopener noreferrer"
               className="text-cyan-400 hover:underline"

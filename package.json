@@ -242,7 +242,8 @@
     "publish": {
       "provider": "github",
       "owner": "MacTian",
-      "repo": "FreeAI-Gateway"
+      "repo": "FreeAI-Gateway",
+      "releaseType": "release"
     }
   }
 }
